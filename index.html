@@ -720,6 +720,11 @@
 
     /* Screen headers and section titles that sit directly on the wallpaper */
     body.has-wallpaper [id^="screen-"] :is(header,[id$="-header"]) :is(h1,h2,p,button.text-main,svg):not(.card-surface *){color:var(--wp-ink)!important;text-shadow:var(--wp-shadow)}
+
+    body.has-wallpaper.wp-bright #screen-home :is(a,button,span,p).text-primary-400,
+    body.has-wallpaper.wp-bright #screen-home :is(button[class*="text-primary"],a[class*="text-primary"],#btn-all-budgets){color:#075985!important;text-shadow:var(--wp-shadow)}
+    body.has-wallpaper.wp-bright #screen-home .text-muted:not(.card-surface, .card-surface *){color:#1e293b!important}
+    body.has-wallpaper.wp-bright #wallpaper-layer > :not(#wallpaper-img){display:none!important}
 </style>
 </head>
 <body class="min-h-screen dark">
@@ -1300,7 +1305,7 @@
 
           <div class="input-surface rounded-xl px-4 py-3.5 mt-6 flex items-center justify-between gap-3">
             <div>
-              <span class="font-medium block">Фино v3.20.0</span>
+              <span class="font-medium block">Фино v3.21.0</span>
               <span id="update-status" class="text-xs text-muted" aria-live="polite">Данные сохранятся</span>
             </div>
             <button type="button" id="btn-update" class="shrink-0 px-4 py-2 rounded-xl bg-primary-600 text-white text-sm font-medium">Обновить</button>
@@ -1849,7 +1854,7 @@
       </div>
     </div>
 
-<script src="app.js?v=3.20.0"></script>
+<script src="app.js?v=3.21.0"></script>
 
     <!-- Calculator keypad -->
             <div id="calc-keypad" class="fixed inset-x-0 bottom-0 z-[200] hidden">
