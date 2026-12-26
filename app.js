@@ -4703,7 +4703,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btn) {
       btn.className = 'w-12 h-7 rounded-full relative transition-colors ' + (hasWp ? 'bg-primary-600' : 'bg-slate-600');
       const dot = btn.querySelector('span');
-      if (dot) dot.style.transform = hasWp ? 'translateX(20px)' : 'translateX(0)';
+      if (dot) dot.style.transform = hasWp ? 'translateX(1.25rem)' : 'translateX(0)';
     }
     if (grid) grid.classList.toggle('hidden', !hasWp);
   }

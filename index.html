@@ -725,6 +725,20 @@
     body.has-wallpaper.wp-bright #screen-home :is(button[class*="text-primary"],a[class*="text-primary"],#btn-all-budgets){color:#075985!important;text-shadow:var(--wp-shadow)}
     body.has-wallpaper.wp-bright #screen-home .text-muted:not(.card-surface, .card-surface *){color:#1e293b!important}
     body.has-wallpaper.wp-bright #wallpaper-layer > :not(#wallpaper-img){display:none!important}
+
+    /* ===== Glass sheets and transaction window ===== */
+    html body [id^="modal-"] > .bg-black\/60,html body [id^="sheet-"] > .bg-black\/60{background:rgba(0,0,0,.32)!important}
+    html body .modal-surface{
+      background:linear-gradient(160deg,rgba(255,255,255,calc(var(--lg)*.18)),rgba(255,255,255,0) 30%),rgba(var(--tint),calc(.84 - var(--lg)*.34))!important;
+      -webkit-backdrop-filter:blur(calc(40px - var(--lg)*18px)) saturate(180%);backdrop-filter:blur(calc(40px - var(--lg)*18px)) saturate(180%);
+      box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 0 18px rgba(255,255,255,calc(var(--lg)*.12)),0 -10px 40px rgba(0,0,0,.25)!important}
+    html body .modal-surface .input-surface{box-shadow:inset 1px 1px 1px rgba(255,255,255,.4),inset -1px -1px 1px rgba(255,255,255,.15)}
+    html body :is([data-start-action="expense"],[data-start-action="income"],[data-start-action="transfer"],#btn-save-tx,.calc-eq,.calc-done){
+      border:1px solid rgba(255,255,255,.35)!important;
+      box-shadow:inset 1px 1.5px 1px rgba(255,255,255,.55),inset -1px -1px 1px rgba(255,255,255,.25),inset 0 0 14px rgba(255,255,255,.18),0 6px 16px rgba(0,0,0,.2)!important}
+    html body [data-start-action="expense"]{background:rgba(225,29,72,.72)!important}
+    html body [data-start-action="income"]{background:rgba(4,135,95,.74)!important}
+    html body [data-start-action="transfer"],html body #btn-save-tx{background:rgba(2,122,190,.74)!important}
 </style>
 </head>
 <body class="min-h-screen dark">
@@ -1305,7 +1319,7 @@
 
           <div class="input-surface rounded-xl px-4 py-3.5 mt-6 flex items-center justify-between gap-3">
             <div>
-              <span class="font-medium block">Фино v3.25.0</span>
+              <span class="font-medium block">Фино v3.26.0</span>
               <span id="update-status" class="text-xs text-muted" aria-live="polite">Данные сохранятся</span>
             </div>
             <button type="button" id="btn-update" class="shrink-0 px-4 py-2 rounded-xl bg-primary-600 text-white text-sm font-medium">Обновить</button>
@@ -1854,7 +1868,7 @@
       </div>
     </div>
 
-<script src="app.js?v=3.25.0"></script>
+<script src="app.js?v=3.26.0"></script>
 
     <!-- Calculator keypad -->
             <div id="calc-keypad" class="fixed inset-x-0 bottom-0 z-[200] hidden">
