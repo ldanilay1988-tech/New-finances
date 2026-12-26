@@ -717,6 +717,9 @@
     html body:not(.has-wallpaper):not(.dark) .input-surface{background:rgba(15,23,42,.05)!important}
     body.has-wallpaper #screen-home p.text-muted:not(.card-surface *){color:var(--wp-ink)!important;text-shadow:var(--wp-shadow)}
     body.has-wallpaper:not(.wp-bright) :is(.card-surface,.header-surface){text-shadow:0 1px 3px rgba(0,0,0,calc(var(--lg)*.6))}
+
+    /* Screen headers and section titles that sit directly on the wallpaper */
+    body.has-wallpaper [id^="screen-"] :is(header,[id$="-header"]) :is(h1,h2,p,button.text-main,svg):not(.card-surface *){color:var(--wp-ink)!important;text-shadow:var(--wp-shadow)}
 </style>
 </head>
 <body class="min-h-screen dark">
@@ -1840,7 +1843,7 @@
       </div>
     </div>
 
-<script src="app.js?v=3201"></script>
+<script src="app.js?v=3202"></script>
 
     <!-- Calculator keypad -->
             <div id="calc-keypad" class="fixed inset-x-0 bottom-0 z-[200] hidden">

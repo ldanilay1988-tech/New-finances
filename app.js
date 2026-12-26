@@ -1797,11 +1797,15 @@ function setFontScale(scale) {
 
 // Sample the top of the wallpaper (where the header sits) to pick dark or light text
 let toneRun = 0;
+function setPalette(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  document.body.classList.toggle('dark', dark);
+}
 function syncHomeHeaderColors() {
   const run = ++toneRun;
   const preset = BG_PRESETS.find(p => p.id === state.wallpaper);
   const custom = String(state.wallpaper || '').startsWith('data:');
-  if (!preset && !custom) { document.body.classList.remove('wp-light', 'wp-bright'); return; }
+  if (!preset && !custom) { document.body.classList.remove('wp-light', 'wp-bright'); setPalette(state.theme === 'dark'); return; }
   const img = new Image();
   img.onload = () => {
     if (run !== toneRun) return;
@@ -1818,6 +1822,7 @@ function syncHomeHeaderColors() {
     let total = 0;
     for (let i = 0; i < all.length; i += 4) total += 0.2126 * all[i] + 0.7152 * all[i+1] + 0.0722 * all[i+2];
     document.body.classList.toggle('wp-bright', total / 256 * (b ? +b[1] : 1) > 140);
+    setPalette(!document.body.classList.contains('wp-bright'));
   };
   img.src = preset ? (preset.url || WALLPAPER_BASE) : state.wallpaper;
 }
