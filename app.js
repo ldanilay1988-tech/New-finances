@@ -1801,7 +1801,7 @@ function syncHomeHeaderColors() {
   const run = ++toneRun;
   const preset = BG_PRESETS.find(p => p.id === state.wallpaper);
   const custom = String(state.wallpaper || '').startsWith('data:');
-  if (!preset && !custom) { document.body.classList.remove('wp-light'); return; }
+  if (!preset && !custom) { document.body.classList.remove('wp-light', 'wp-bright'); return; }
   const img = new Image();
   img.onload = () => {
     if (run !== toneRun) return;
@@ -1813,6 +1813,11 @@ function syncHomeHeaderColors() {
     for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i+1] + 0.0722 * d[i+2];
     const b = /brightness\(([\d.]+)\)/.exec((preset && preset.filter) || '');
     document.body.classList.toggle('wp-light', sum / 256 * (b ? +b[1] : 1) > 150);
+    x.drawImage(img, 0, 0, 16, 16);
+    const all = x.getImageData(0, 0, 16, 16).data;
+    let total = 0;
+    for (let i = 0; i < all.length; i += 4) total += 0.2126 * all[i] + 0.7152 * all[i+1] + 0.0722 * all[i+2];
+    document.body.classList.toggle('wp-bright', total / 256 * (b ? +b[1] : 1) > 140);
   };
   img.src = preset ? (preset.url || WALLPAPER_BASE) : state.wallpaper;
 }
@@ -4838,3 +4843,21 @@ window.selectSubcategory = selectSubcategory;
 window.deleteTransaction = deleteTransaction;
 window.shareToTelegram = shareToTelegram;
 window.exportJSON = exportJSON;
+
+// ==================== Liquid Glass intensity ====================
+(function () {
+  const range = document.getElementById('glass-range');
+  const label = document.getElementById('glass-value');
+  function apply(v) {
+    document.documentElement.style.setProperty('--lg', v / 100);
+    if (range) range.value = v;
+    if (label) label.textContent = v + '%';
+  }
+  let saved = null;
+  try { saved = localStorage.getItem('fino-glass'); } catch (e) {}
+  apply(saved === null ? 65 : Number(saved));
+  range?.addEventListener('input', () => {
+    apply(Number(range.value));
+    try { localStorage.setItem('fino-glass', range.value); } catch (e) {}
+  });
+})();

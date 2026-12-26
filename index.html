@@ -697,6 +697,26 @@
     body.has-wallpaper.wp-light{--wp-ink:#0a0f1e;--wp-shadow:0 1px 4px rgba(255,255,255,.65)}
     body.has-wallpaper :is(#home-greeting,#home-subtitle,#btn-settings,#screen-home h2,#btn-all-budgets,#tx-header h1,#tx-header svg){color:var(--wp-ink)!important;text-shadow:var(--wp-shadow)}
     @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--g:rgba(255,255,255,.94)}html.dark{--g:rgba(15,23,42,.94)}}
+
+    /* ===== Liquid Glass intensity: --lg 0 (tinted) .. 1 (clear) ===== */
+    :root{--lg:.65}
+    html body{--tint:255,255,255;--min:.3}
+    html.dark body{--tint:15,23,42;--min:.1}
+    /* with a wallpaper the glass follows the picture, not the theme */
+    html body.has-wallpaper{--tint:12,18,34;--min:.08;--g-ink:#fff;--g-soft:rgba(255,255,255,.85);--g-edge:rgba(255,255,255,.28);--up:#6ee7b7;--down:#fda4af}
+    html body.has-wallpaper.wp-bright{--tint:255,255,255;--min:.3;--g-ink:#0a0f1e;--g-soft:#1e293b;--g-edge:rgba(255,255,255,.7);--up:#065f46;--down:#9f1239}
+    html body{--a:calc(var(--min) + (1 - var(--lg)) * (.82 - var(--min)))}
+    html body .card-surface,html body .header-surface{
+      background:linear-gradient(135deg,rgba(255,255,255,calc(var(--lg)*.22)),rgba(255,255,255,0) 35%,rgba(255,255,255,0) 70%,rgba(255,255,255,calc(var(--lg)*.12))),rgba(var(--tint),var(--a))!important;
+      -webkit-backdrop-filter:blur(calc(24px - var(--lg)*18px)) saturate(calc(140% + var(--lg)*80%));
+      backdrop-filter:blur(calc(24px - var(--lg)*18px)) saturate(calc(140% + var(--lg)*80%));
+      box-shadow:inset 1px 1.5px 1px rgba(255,255,255,calc(.2 + var(--lg)*.5)),inset -1px -1px 1px rgba(255,255,255,calc(var(--lg)*.3)),inset 0 0 calc(var(--lg)*18px) rgba(255,255,255,calc(var(--lg)*.16)),0 10px 28px rgba(0,0,0,.25)!important}
+    html body .modal-surface{background:rgba(var(--tint),calc(.92 - var(--lg)*.3))!important}
+    html body .input-surface{background:rgba(255,255,255,calc(.22 - var(--lg)*.12))!important}
+    html.dark body:not(.has-wallpaper) .input-surface{background:var(--g2)!important}
+    html body:not(.has-wallpaper):not(.dark) .input-surface{background:rgba(15,23,42,.05)!important}
+    body.has-wallpaper #screen-home p.text-muted:not(.card-surface *){color:var(--wp-ink)!important;text-shadow:var(--wp-shadow)}
+    body.has-wallpaper:not(.wp-bright) :is(.card-surface,.header-surface){text-shadow:0 1px 3px rgba(0,0,0,calc(var(--lg)*.6))}
 </style>
 </head>
 <body class="min-h-screen dark">
@@ -1052,6 +1072,14 @@
                 <button id="budget-cols-1" class="budget-cols-btn px-2.5 py-1.5 rounded-md text-xs font-medium text-muted">1 кол.</button>
                 <button id="budget-cols-2" class="budget-cols-btn px-2.5 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white">2 кол.</button>
               </div>
+            </div>
+            <div class="input-surface rounded-xl px-4 py-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-medium">Liquid Glass</span>
+                <span id="glass-value" class="text-xs text-muted">65%</span>
+              </div>
+              <input type="range" id="glass-range" min="0" max="100" step="5" aria-label="Интенсивность Liquid Glass" class="w-full accent-sky-500">
+              <div class="flex justify-between text-[10px] text-muted mt-1"><span>Плотное</span><span>Прозрачное</span></div>
             </div>
             <button id="btn-wallpaper" class="w-full flex items-center justify-between input-surface rounded-xl px-4 py-3.5 transition">
               <span class="font-medium">Фон</span>
@@ -1812,7 +1840,7 @@
       </div>
     </div>
 
-<script src="app.js?v=3200"></script>
+<script src="app.js?v=3201"></script>
 
     <!-- Calculator keypad -->
             <div id="calc-keypad" class="fixed inset-x-0 bottom-0 z-[200] hidden">
