@@ -4866,3 +4866,35 @@ window.exportJSON = exportJSON;
     try { localStorage.setItem('fino-glass', range.value); } catch (e) {}
   });
 })();
+
+// ==================== Manual update ====================
+document.getElementById('btn-update')?.addEventListener('click', async (ev) => {
+  const btn = ev.currentTarget;
+  const status = document.getElementById('update-status');
+  btn.disabled = true;
+  status.textContent = 'Загружаю…';
+  const fresh = async (url) => {
+    const res = await fetch(url, { cache: 'reload' });
+    if (!res.ok) throw new Error(res.status);
+    return res;
+  };
+  try {
+    // Download everything first: without a connection the old offline copy stays intact
+    const page = await (await fresh('./index.html?u=' + Date.now())).text();
+    const script = /src="(app\.js[^"]*)"/.exec(page);
+    await Promise.all([script && script[1], './manifest.json', './sw.js'].filter(Boolean).map(fresh));
+    await fresh('./index.html');
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+    if (window.caches) {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k.startsWith('fino-')).map((k) => caches.delete(k)));
+    }
+    location.replace(location.pathname + '?u=' + Date.now());
+  } catch (e) {
+    btn.disabled = false;
+    status.textContent = 'Не получилось. Проверьте интернет';
+  }
+});

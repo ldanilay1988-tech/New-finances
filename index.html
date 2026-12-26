@@ -1298,7 +1298,13 @@
             </div>
           </button>
 
-          <p class="text-center text-xs text-muted mt-6">Фино v3.19.98</p>
+          <div class="input-surface rounded-xl px-4 py-3.5 mt-6 flex items-center justify-between gap-3">
+            <div>
+              <span class="font-medium block">Фино v3.20.0</span>
+              <span id="update-status" class="text-xs text-muted" aria-live="polite">Данные сохранятся</span>
+            </div>
+            <button type="button" id="btn-update" class="shrink-0 px-4 py-2 rounded-xl bg-primary-600 text-white text-sm font-medium">Обновить</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1843,7 +1849,7 @@
       </div>
     </div>
 
-<script src="app.js?v=3202"></script>
+<script src="app.js?v=3.20.0"></script>
 
     <!-- Calculator keypad -->
             <div id="calc-keypad" class="fixed inset-x-0 bottom-0 z-[200] hidden">

@@ -1,4 +1,4 @@
-const CACHE = 'fino-v32002';
+const CACHE = 'fino-v3.20.0';
 const ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then((cache) => {
-      return cache.addAll(ASSETS).catch((err) => {
+      return cache.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' }))).catch((err) => {
         console.warn('Cache addAll failed', err);
       });
     })
@@ -37,7 +37,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(req).then((cached) => {
       // Return cached immediately if available
-      const fetchPromise = fetch(req).then((res) => {
+      const fetchPromise = fetch(req, { cache: 'no-cache' }).then((res) => {
         // Update cache in background
         if (res && res.status === 200) {
           const copy = res.clone();
@@ -46,7 +46,7 @@ self.addEventListener('fetch', (event) => {
         return res;
       }).catch(() => cached); // Fall back to cache if network fails
 
-      return cached || fetchPromise;
+      return req.mode === 'navigate' ? fetchPromise.then((r) => r || cached) : (cached || fetchPromise);
     })
   );
 });
