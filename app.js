@@ -4928,3 +4928,107 @@ document.getElementById('btn-update')?.addEventListener('click', async (ev) => {
     status.textContent = 'Не получилось. Проверьте интернет';
   }
 });
+
+// ==================== Swipe back ====================
+(function () {
+  const KEY = 'fino-swipe';
+  const android = /Android/i.test(navigator.userAgent);
+  let enabled = true;
+  try { enabled = localStorage.getItem(KEY) !== '0'; } catch (e) {}
+
+  const isOpen = (el) => el && !el.classList.contains('hidden');
+  // open layers, topmost first
+  function layers() {
+    const list = [...document.querySelectorAll('[id^="modal-"], [id^="sheet-"]:not(#sheet-actions):not([id^="sheet-account-"]), #screen-analytics')]
+      .filter((el) => isOpen(el) && getComputedStyle(el).position !== 'static')
+      .map((el, i) => ({ el, i, z: Number(getComputedStyle(el).zIndex) || 0 }))
+      .sort((a, b) => b.z - a.z || b.i - a.i)
+      .map((x) => x.el);
+    const tx = document.getElementById('screen-transactions');
+    if (isOpen(tx)) list.push(tx);
+    return list;
+  }
+  function goBack() {
+    const keypad = document.getElementById('calc-keypad');
+    const top = layers()[0];
+    if (!top) return;
+    if (isOpen(keypad) && top.id === 'modal-transaction') { closeCalcKeypad(); return; }
+    if (top.id === 'screen-transactions') { document.getElementById('btn-back-home')?.click(); return; }
+    if (top.id === 'screen-analytics') { document.getElementById('btn-back-from-analytics')?.click(); return; }
+    (top.querySelector('button[data-close]') || top.querySelector('[data-close]'))?.click();
+    if (isOpen(top)) closeModal(top.id);
+  }
+
+  // Android: the system edge gesture arrives as a history "back", so keep one entry per open layer
+  let pushed = 0;
+  let ignore = false;
+  function syncHistory() {
+    if (!android || ignore) return;
+    const depth = enabled ? layers().length : 0;
+    while (pushed < depth) history.pushState({ fino: ++pushed }, '');
+    if (pushed > depth) {
+      const extra = pushed - depth;
+      pushed = depth;
+      ignore = true;
+      history.go(-extra);
+    }
+  }
+  if (android) {
+    addEventListener('popstate', () => {
+      if (ignore) { ignore = false; syncHistory(); return; }
+      if (!pushed) return;
+      pushed--;
+      goBack();
+      setTimeout(syncHistory, 50);
+    });
+    new MutationObserver(() => queueMicrotask(syncHistory))
+      .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Touch gesture (iOS, and Android with button navigation)
+  const hint = document.createElement('div');
+  hint.textContent = '‹';
+  hint.setAttribute('aria-hidden', 'true');
+  hint.style.cssText = 'position:fixed;left:0;width:40px;height:40px;border-radius:50%;z-index:999;pointer-events:none;opacity:0;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;background:rgba(15,23,42,.65);border:1px solid rgba(255,255,255,.5)';
+  document.body.appendChild(hint);
+  let start = null;
+  const reset = () => { start = null; hint.style.opacity = '0'; };
+  addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    start = null;
+    if (!enabled || e.touches.length !== 1 || t.clientX > 24 || !layers().length) return;
+    start = { x: t.clientX, y: t.clientY, dx: 0, dy: 0 };
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!start) return;
+    const t = e.touches[0];
+    start.dx = t.clientX - start.x;
+    start.dy = Math.abs(t.clientY - start.y);
+    if (start.dy > 40 && start.dy > start.dx) return reset();
+    if (start.dx > 8 && e.cancelable) e.preventDefault();
+    hint.style.top = (start.y - 20) + 'px';
+    hint.style.opacity = String(Math.min(1, Math.max(0, start.dx / 70)));
+    hint.style.transform = 'translateX(' + Math.min(24, start.dx / 4) + 'px)';
+  }, { passive: false });
+  addEventListener('touchend', () => {
+    const go = start && start.dx > 70;
+    reset();
+    if (go) goBack();
+  });
+  addEventListener('touchcancel', reset);
+
+  const btn = document.getElementById('toggle-swipe');
+  function paint() {
+    if (!btn) return;
+    btn.setAttribute('aria-checked', String(enabled));
+    btn.style.background = enabled ? '#38bdf8' : '#94a3b8';
+    btn.firstElementChild.style.transform = enabled ? 'translateX(1.25rem)' : 'translateX(0)';
+  }
+  btn?.addEventListener('click', () => {
+    enabled = !enabled;
+    try { localStorage.setItem(KEY, enabled ? '1' : '0'); } catch (e) {}
+    paint();
+    syncHistory();
+  });
+  paint();
+})();

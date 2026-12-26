@@ -1095,6 +1095,15 @@
                 <button id="budget-cols-2" class="budget-cols-btn px-2.5 py-1.5 rounded-md text-xs font-medium bg-primary-600 text-white">2 кол.</button>
               </div>
             </div>
+            <div class="input-surface rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+              <div>
+                <span class="font-medium block">Свайп назад</span>
+                <span class="text-xs text-muted">От левого края экрана</span>
+              </div>
+              <button type="button" id="toggle-swipe" role="switch" aria-label="Свайп назад" class="relative w-12 h-7 rounded-full transition shrink-0">
+                <span class="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-white shadow transition-transform"></span>
+              </button>
+            </div>
             <div class="input-surface rounded-xl px-4 py-3">
               <div class="flex items-center justify-between mb-2">
                 <span class="font-medium">Liquid Glass</span>
@@ -1319,7 +1328,7 @@
 
           <div class="input-surface rounded-xl px-4 py-3.5 mt-6 flex items-center justify-between gap-3">
             <div>
-              <span class="font-medium block">Фино v3.26.0</span>
+              <span class="font-medium block">Фино v3.27.0</span>
               <span id="update-status" class="text-xs text-muted" aria-live="polite">Данные сохранятся</span>
             </div>
             <button type="button" id="btn-update" class="shrink-0 px-4 py-2 rounded-xl bg-primary-600 text-white text-sm font-medium">Обновить</button>
@@ -1868,7 +1877,7 @@
       </div>
     </div>
 
-<script src="app.js?v=3.26.0"></script>
+<script src="app.js?v=3.27.0"></script>
 
     <!-- Calculator keypad -->
             <div id="calc-keypad" class="fixed inset-x-0 bottom-0 z-[200] hidden">
