@@ -1,11 +1,12 @@
-const CACHE = 'fino-v3.24.0';
+const CACHE = 'fino-v3.25.0';
 const ASSETS = [
   './',
   './index.html',
   './app.js',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 // Install: cache all assets
