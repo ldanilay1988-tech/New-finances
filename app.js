@@ -718,7 +718,7 @@ function renderTransactionItem(t) {
   return `
     <div class="flex items-center gap-2 card-surface border rounded-xl px-2.5 py-1.5">
       <button type="button" data-edit-tx="${t.id}" class="flex items-center gap-2 flex-1 min-w-0 text-left active:opacity-80">
-        <div class="w-8 h-8 rounded-lg input-surface flex items-center justify-center text-base shrink-0">${emoji}</div>
+        <div class="w-8 h-8 rounded-lg input-surface flex items-center justify-center text-base shrink-0">${iconHtml(emoji)}</div>
         <div class="flex-1 min-w-0 overflow-hidden">
           <p class="font-medium text-sm text-main fit-line">${title}</p>
           <p class="text-[10px] text-muted fit-line">${note} · ${t.date}</p>
@@ -1133,7 +1133,7 @@ function renderCategoriesGrid() {
       <button type="button" onclick="selectCategory('${cat.id}')"
         class="flex flex-col items-center gap-1 p-2 rounded-xl border transition active:scale-95
                ${selected ? 'border-primary-500 bg-primary-500/15' : 'input-surface border-[var(--card-border)]'}">
-        <span class="text-xl">${cat.emoji}</span>
+        <span class="text-xl">${iconHtml(cat.emoji)}</span>
         <span class="text-[10px] text-center leading-tight truncate w-full ${selected ? 'text-primary-500 font-medium' : 'text-main'}">${cat.name}</span>
       </button>
     `;
@@ -1192,13 +1192,13 @@ function openSubcategoryPicker(cat, subs) {
   var title = document.getElementById('subcat-picker-title');
   var list = document.getElementById('subcat-picker-list');
   if (!list) return;
-  if (title) title.textContent = (cat.emoji || '') + ' ' + (cat.name || 'Подкатегория');
+  if (title) title.textContent = iconText(cat.emoji || '', '🏷️') + ' ' + (cat.name || 'Подкатегория');
   var html = '';
   html += '<button type="button" data-pick-sub="" class="w-full flex items-center gap-3 input-surface border rounded-xl px-4 py-3 text-left active:scale-[0.98] transition">' +
     '<span class="text-lg">📁</span><span class="flex-1 font-medium text-main">Без подкатегории</span></button>';
   (subs || []).forEach(function(s) {
     html += '<button type="button" data-pick-sub="' + s.id + '" class="w-full flex items-center gap-3 input-surface border rounded-xl px-4 py-3 text-left active:scale-[0.98] transition">' +
-      '<span class="text-lg">' + (s.emoji || cat.emoji || '•') + '</span>' +
+      '<span class="text-lg">' + iconHtml(s.emoji || cat.emoji || '•') + '</span>' +
       '<span class="flex-1 font-medium text-main">' + (s.name || '') + '</span></button>';
   });
   list.innerHTML = html;
@@ -2205,7 +2205,7 @@ function renderManageCategories() {
     return (
       '<div class="card-surface border rounded-2xl px-3 py-3 flex items-center gap-2">' +
         moves +
-        '<span class="text-xl">' + (c.emoji || '📦') + '</span>' +
+        '<span class="text-xl">' + iconHtml(c.emoji || '📦') + '</span>' +
         '<div class="flex-1 min-w-0">' +
           '<p class="font-medium text-sm text-main">' + (c.name || '') + '</p>' +
           (subs ? '<p class="text-[10px] text-muted truncate">' + subs + '</p>' : '') +
@@ -2247,10 +2247,11 @@ function openEditCategory(id, type) {
 function renderCatIconGrid() {
   const grid = document.getElementById('cat-icon-grid');
   if (!grid) return;
-  grid.innerHTML = CAT_ICONS.map(icon => {
+  const current = state.editingCategoryIcon;
+  grid.innerHTML = (current && !CAT_ICONS.includes(current) ? [current, ...CAT_ICONS] : CAT_ICONS).map(icon => {
     const sel = state.editingCategoryIcon === icon;
     return `<button type="button" onclick="selectCatIcon('${icon}')"
-      class="w-9 h-9 rounded-lg text-lg flex items-center justify-center ${sel ? 'bg-primary-600/30 ring-2 ring-primary-500' : 'input-surface'}">${icon}</button>`;
+      class="w-9 h-9 rounded-lg text-lg flex items-center justify-center ${sel ? 'bg-primary-600/30 ring-2 ring-primary-500' : 'input-surface'}">${iconHtml(icon)}</button>`;
   }).join('');
 }
 
@@ -2800,7 +2801,7 @@ function renderBudgetCardsHtml(items, isIncome) {
     return (
       '<button type="button" data-budget-analytics="' + b.id + '" class="card-surface border rounded-xl px-2.5 py-2 min-w-0 overflow-hidden text-left w-full active:scale-[0.98] transition">' +
         '<div class="flex items-center gap-1 mb-1 min-w-0">' +
-          '<span class="text-base shrink-0 leading-none">' + (cat.emoji || '📦') + '</span>' +
+          '<span class="text-base shrink-0 leading-none">' + iconHtml(cat.emoji || '📦') + '</span>' +
           '<span class="font-medium text-xs text-main fit-line flex-1">' + (cat.name || '?') + '</span>' +
         '</div>' +
         '<div class="progress-bar mb-1" style="height:4px"><div class="progress-fill" style="width:' + pct + '%;background:' + color + '"></div></div>' +
@@ -2873,7 +2874,7 @@ function renderManageBudgets() {
         '<button type="button" data-move-budget="' + i + '" data-move-dir="-1" class="w-7 h-7 rounded-lg card-surface border text-xs' + (i === 0 ? ' opacity-30 pointer-events-none' : '') + '">↑</button>' +
         '<button type="button" data-move-budget="' + i + '" data-move-dir="1" class="w-7 h-7 rounded-lg card-surface border text-xs' + (i === state.budgets.length - 1 ? ' opacity-30 pointer-events-none' : '') + '">↓</button>' +
       '</div>' +
-      '<span class="text-xl">' + (cat.emoji || '📦') + '</span>' +
+      '<span class="text-xl">' + iconHtml(cat.emoji || '📦') + '</span>' +
       '<div class="flex-1 min-w-0 overflow-hidden">' +
         '<p class="font-medium text-sm text-main truncate">' + (cat.name || '?') + '</p>' +
         '<p class="text-[10px] font-normal leading-none mt-0.5 ' + (b.kind === 'income' ? 'text-emerald-500' : 'text-rose-400') + '">' + (b.kind === 'income' ? 'доход' : 'расход') + '</p>' +
@@ -2925,7 +2926,7 @@ function fillBudgetCategorySelect(selectedId) {
   const kind = state._budgetKind === 'income' ? 'income' : 'expense';
   const cats = state.categories[kind] || [];
   sel.innerHTML = cats.map(function(c) {
-    return '<option value="' + c.id + '"' + (selectedId === c.id ? ' selected' : '') + '>' + c.emoji + ' ' + c.name + '</option>';
+    return '<option value="' + c.id + '"' + (selectedId === c.id ? ' selected' : '') + '>' + iconText(c.emoji, '🏷️') + ' ' + c.name + '</option>';
   }).join('');
 }
 
@@ -3120,7 +3121,7 @@ function openBudgetAnalytics(budgetId) {
   const emojiEl = document.getElementById('ba-emoji');
   const nameEl = document.getElementById('ba-name');
   const subEl = document.getElementById('ba-subtitle');
-  if (emojiEl) emojiEl.textContent = cat.emoji || '📦';
+  if (emojiEl) setIcon(emojiEl, cat.emoji || '📦');
   if (nameEl) nameEl.textContent = cat.name || 'Бюджет';
   if (subEl) {
     var subTxt = ((b.kind === 'income' ? 'Доход' : 'Расход') + ' · ' + (period === 'year' ? 'на год' : 'на месяц')) + ' · ' + formatMoneyPlain(limit);
@@ -3487,7 +3488,7 @@ function renderAnalyticsCategoryList(listEl, byCat, bySub, color) {
     return '<div class="an-cat-block">' +
       '<button type="button"' + toggleAttr + ' class="' + btnClass + '">' +
         '<div class="flex justify-between text-sm mb-1 gap-2">' +
-          '<span class="fit-line flex-1">' + chevron + (cat.emoji || '📦') + ' ' + (cat.name || 'Другое') + '</span>' +
+          '<span class="fit-line flex-1">' + chevron + iconHtml(cat.emoji || '📦') + ' ' + (cat.name || 'Другое') + '</span>' +
           '<span class="font-medium shrink-0 tabular-nums">' + formatMoneyPlain(amount) + '</span>' +
         '</div>' +
         '<div class="progress-bar mb-1"><div class="progress-fill" style="width:' + pct + '%;background:' + color + '"></div></div>' +
@@ -3521,7 +3522,7 @@ function openAnalyticsCategoryPicker(kind) {
   } else {
     grid.innerHTML = cats.map(function(c) {
       return '<button type="button" data-an-cat="' + c.id + '" data-an-cat-kind="' + kind + '" class="flex flex-col items-center justify-center gap-1 input-surface border rounded-xl px-1 py-2.5 min-w-0 active:scale-[0.97] transition">' +
-        '<span class="text-2xl leading-none">' + (c.emoji || '📦') + '</span>' +
+        '<span class="text-2xl leading-none">' + iconHtml(c.emoji || '📦') + '</span>' +
         '<span class="text-[10px] text-main font-medium text-center leading-tight w-full truncate">' + (c.name || '') + '</span>' +
       '</button>';
     }).join('');
@@ -3684,7 +3685,7 @@ function openCategoryYearStats(catId, kind, compare) {
   var emojiEl = document.getElementById('cys-emoji');
   var nameEl = document.getElementById('cys-name');
   var subEl = document.getElementById('cys-sub');
-  if (emojiEl) emojiEl.textContent = cat.emoji || '📦';
+  if (emojiEl) setIcon(emojiEl, cat.emoji || '📦');
   if (nameEl) nameEl.textContent = cat.name || 'Категория';
   if (subEl) subEl.textContent = (kind === 'income' ? 'Доход' : 'Расход') + ' · ' + year + ' год по месяцам';
 
@@ -5050,7 +5051,8 @@ document.getElementById('btn-update')?.addEventListener('click', async (ev) => {
 
 // ==================== Account icons: emoji, coloured cards, own picture ====================
 function isImageIcon(v) { return /^data:image\/(png|jpeg|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(String(v || '')); }
-function iconText(v) { return String(v || '').startsWith('data:') ? '💳' : v; }
+function iconText(v, fallback) { return String(v || '').startsWith('data:') ? (fallback || '💳') : v; }
+function setIcon(el, v) { if (isImageIcon(v)) el.innerHTML = iconHtml(v); else el.textContent = iconText(v, '🏷️'); }
 function iconHtml(v) {
   if (isImageIcon(v)) return '<img src="' + v + '" alt="" style="width:1.5em;height:1.5em;border-radius:.35em;object-fit:cover;display:inline-block;vertical-align:middle">';
   return String(v || '').startsWith('data:') ? '💳' : v;
@@ -5133,4 +5135,42 @@ function iconHtml(v) {
       });
     }).observe(document.getElementById(modalId), { attributes: true, attributeFilter: ['class'] });
   });
+})();
+
+// ==================== Category icons: any emoji or own picture ====================
+(function () {
+  const grid = document.getElementById('cat-icon-grid');
+  if (!grid) return;
+  const row = document.createElement('div');
+  row.className = 'flex gap-2 mt-3';
+  row.innerHTML = '<input type="text" placeholder="Любой смайлик 🙂" aria-label="Свой смайлик" class="flex-1 min-w-0 input-surface border rounded-xl px-4 py-2.5">' +
+    '<label class="input-surface border rounded-xl px-4 py-2.5 text-sm shrink-0 cursor-pointer">Своя картинка<input type="file" accept="image/*" class="hidden"></label>';
+  grid.after(row);
+  const [emoji, file] = row.querySelectorAll('input');
+  emoji.addEventListener('input', () => {
+    const t = emoji.value.trim();
+    const c = window.Intl && Intl.Segmenter ? (new Intl.Segmenter().segment(t)[Symbol.iterator]().next().value || {}).segment : Array.from(t)[0];
+    if (c && /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(c)) { emoji.value = c; selectCatIcon(c); }
+  });
+  file.addEventListener('change', () => {
+    const f = file.files && file.files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 96;
+      const side = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 96, 96);
+      URL.revokeObjectURL(url);
+      file.value = '';
+      emoji.value = '';
+      selectCatIcon(c.toDataURL('image/png'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); alert('Не получилось открыть картинку'); };
+    img.src = url;
+  });
+  const modal = document.getElementById('modal-edit-category');
+  new MutationObserver(() => { if (modal.classList.contains('hidden')) emoji.value = ''; })
+    .observe(modal, { attributes: true, attributeFilter: ['class'] });
 })();
