@@ -1797,6 +1797,28 @@ function setFontScale(scale) {
 
 // Sample the top of the wallpaper (where the header sits) to pick dark or light text
 let toneRun = 0;
+// The most vivid colour of the wallpaper, with the preset's hue-rotate applied (Safari has no canvas filter)
+function wallpaperAccent(px, filter) {
+  let r = 0, g = 0, b = 0, sum = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    const max = Math.max(px[i], px[i+1], px[i+2]), min = Math.min(px[i], px[i+1], px[i+2]);
+    const w = Math.pow(max - min, 2) + 1;
+    r += px[i] * w; g += px[i+1] * w; b += px[i+2] * w; sum += w;
+  }
+  r /= sum; g /= sum; b /= sum;
+  const m = /hue-rotate\((-?[\d.]+)deg\)/.exec(filter);
+  if (m) {
+    const c = Math.cos(m[1] * Math.PI / 180), s = Math.sin(m[1] * Math.PI / 180);
+    [r, g, b] = [
+      r * (.213 + c * .787 - s * .213) + g * (.715 - c * .715 - s * .715) + b * (.072 - c * .072 + s * .928),
+      r * (.213 - c * .213 + s * .143) + g * (.715 + c * .285 + s * .140) + b * (.072 - c * .072 - s * .283),
+      r * (.213 - c * .213 - s * .787) + g * (.715 - c * .715 + s * .715) + b * (.072 + c * .928 + s * .072)
+    ];
+  }
+  // brighten so the edge glows even on dark pictures
+  const k = 235 / Math.max(r, g, b, 1);
+  return [r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, v * k)))).join(',');
+}
 function setPalette(dark) {
   document.documentElement.classList.toggle('dark', dark);
   document.body.classList.toggle('dark', dark);
@@ -1823,6 +1845,7 @@ function syncHomeHeaderColors() {
     for (let i = 0; i < all.length; i += 4) total += 0.2126 * all[i] + 0.7152 * all[i+1] + 0.0722 * all[i+2];
     document.body.classList.toggle('wp-bright', total / 256 * (b ? +b[1] : 1) > 140);
     setPalette(!document.body.classList.contains('wp-bright'));
+    document.body.style.setProperty('--edge', wallpaperAccent(all, (preset && preset.filter) || ''));
   };
   img.src = preset ? (preset.url || WALLPAPER_BASE) : state.wallpaper;
 }
