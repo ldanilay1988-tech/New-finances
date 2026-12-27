@@ -560,7 +560,7 @@ function accountRowHtml(a, nested) {
   return `
     <button onclick="openAccountSheet('${a.id}')"
       class="w-full flex items-center gap-2 card-surface border rounded-xl px-2.5 py-1.5 active:scale-[0.98] transition text-left min-w-0 overflow-hidden ${pad}">
-      <div class="w-7 h-7 rounded-lg input-surface flex items-center justify-center text-sm shrink-0">${a.icon}</div>
+      <div class="w-7 h-7 rounded-lg input-surface flex items-center justify-center text-sm shrink-0">${iconHtml(a.icon)}</div>
       <p class="flex-1 fit-line font-medium text-sm text-main">${a.name}</p>
       <p class="font-semibold text-sm shrink-0 tabular-nums max-w-[40%] fit-line text-right ${a.balance >= 0 ? 'text-main' : 'text-rose-400'}">${formatMoneyPlain(a.balance)}</p>
       <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -638,7 +638,7 @@ function renderFolderAccountChecks(selectedIds) {
   box.innerHTML = (state.accounts || []).map(a => `
     <label class="flex items-center gap-2 py-1.5 cursor-pointer">
       <input type="checkbox" value="${a.id}" ${selected.has(a.id) ? 'checked' : ''} class="folder-acc-check rounded accent-sky-500" />
-      <span class="text-sm">${a.icon} ${a.name}</span>
+      <span class="text-sm">${iconHtml(a.icon)} ${a.name}</span>
     </label>
   `).join('') || '<p class="text-xs text-muted">Сначала создайте счета</p>';
 }
@@ -1085,13 +1085,13 @@ function startAction(type) {
   const toSelect = document.getElementById('select-account-to');
   if (fromSelect) {
     fromSelect.innerHTML = state.accounts.map(function(a) {
-      return '<option value="' + a.id + '"' + (a.id === state.selectedAccountId ? ' selected' : '') + '>' + a.icon + ' ' + a.name + '</option>';
+      return '<option value="' + a.id + '"' + (a.id === state.selectedAccountId ? ' selected' : '') + '>' + iconText(a.icon) + ' ' + a.name + '</option>';
     }).join('');
   }
   if (toSelect) {
     toSelect.innerHTML = state.accounts
       .filter(function(a) { return a.id !== state.selectedAccountId; })
-      .map(function(a) { return '<option value="' + a.id + '">' + a.icon + ' ' + a.name + '</option>'; })
+      .map(function(a) { return '<option value="' + a.id + '">' + iconText(a.icon) + ' ' + a.name + '</option>'; })
       .join('');
   }
 
@@ -1246,13 +1246,13 @@ function openEditTransaction(id) {
   const toSelect = document.getElementById('select-account-to');
   if (fromSelect) {
     fromSelect.innerHTML = state.accounts.map(a =>
-      `<option value="${a.id}" ${a.id === t.accountId ? 'selected' : ''}>${a.icon} ${a.name}</option>`
+      `<option value="${a.id}" ${a.id === t.accountId ? 'selected' : ''}>${iconText(a.icon)} ${a.name}</option>`
     ).join('');
   }
   if (toSelect) {
     toSelect.innerHTML = state.accounts
       .filter(a => a.id !== t.accountId)
-      .map(a => `<option value="${a.id}" ${a.id === t.toAccountId ? 'selected' : ''}>${a.icon} ${a.name}</option>`)
+      .map(a => `<option value="${a.id}" ${a.id === t.toAccountId ? 'selected' : ''}>${iconText(a.icon)} ${a.name}</option>`)
       .join('');
   }
   const isTransfer = t.type === 'transfer';
@@ -2060,7 +2060,7 @@ function renderManageAccounts() {
   if (!list) return;
   list.innerHTML = state.accounts.map(a => `
     <div class="flex items-center gap-3 input-surface rounded-2xl px-3 py-3">
-      <span class="text-xl">${a.icon}</span>
+      <span class="text-xl">${iconHtml(a.icon)}</span>
       <div class="flex-1 min-w-0">
         <p class="font-medium text-sm truncate text-main">${a.name}</p>
         <p class="text-xs text-muted">${formatMoneyPlain(a.balance)}</p>
@@ -2364,7 +2364,7 @@ function fillDebtAccountSelect(selId, selectedId) {
   if (!sel) return;
   recalculateBalances();
   sel.innerHTML = (state.accounts || []).map(function(a) {
-    return '<option value="' + a.id + '"' + (selectedId === a.id ? ' selected' : '') + '>' + (a.icon || '') + ' ' + a.name + ' · ' + formatMoneyPlain(a.balance || 0) + '</option>';
+    return '<option value="' + a.id + '"' + (selectedId === a.id ? ' selected' : '') + '>' + (iconText(a.icon) || '') + ' ' + a.name + ' · ' + formatMoneyPlain(a.balance || 0) + '</option>';
   }).join('');
 }
 
@@ -3884,7 +3884,7 @@ function renderAccountsOrderList() {
       label = `${f?.icon || '📁'} ${f?.name || 'Папка'} (папка)`;
     } else if (key.startsWith('a:')) {
       const a = getAccount(key.slice(2));
-      label = `${a?.icon || '💳'} ${a?.name || 'Счёт'}`;
+      label = `${iconText(a?.icon || '💳')} ${a?.name || 'Счёт'}`;
     }
     return `
       <div class="flex items-center gap-2 input-surface rounded-xl px-3 py-2">
@@ -5046,4 +5046,91 @@ document.getElementById('btn-update')?.addEventListener('click', async (ev) => {
     syncHistory();
   });
   paint();
+})();
+
+// ==================== Account icons: emoji, coloured cards, own picture ====================
+function isImageIcon(v) { return /^data:image\/(png|jpeg|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(String(v || '')); }
+function iconText(v) { return String(v || '').startsWith('data:') ? '💳' : v; }
+function iconHtml(v) {
+  if (isImageIcon(v)) return '<img src="' + v + '" alt="" style="width:1.5em;height:1.5em;border-radius:.35em;object-fit:cover;display:inline-block;vertical-align:middle">';
+  return String(v || '').startsWith('data:') ? '💳' : v;
+}
+(function () {
+  const card = (color) => 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="22" fill="' + color + '"/><rect x="18" y="28" width="60" height="40" rx="7" fill="#fff"/><rect x="18" y="37" width="60" height="8" fill="' + color + '"/><rect x="26" y="54" width="18" height="6" rx="2" fill="' + color + '"/></svg>');
+  const CARDS = [['Красная (Альфа-Банк)', '#d9232e'], ['Коралловая (Яндекс)', '#fc4c2e'], ['Жёлтая (Т-Банк)', '#e8b900'], ['Синяя (ВТБ)', '#1d4fd8'], ['Зелёная (Сбербанк)', '#1f9a45']];
+  const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u;
+  const firstChar = (s) => window.Intl && Intl.Segmenter ? (new Intl.Segmenter().segment(s)[Symbol.iterator]().next().value || {}).segment || '' : Array.from(s)[0] || '';
+
+  [['account-icons', 'acc-icon', 'modal-account'], ['edit-account-icons', 'edit-acc-icon', 'modal-edit-account']].forEach(([gridId, cls, modalId]) => {
+    const grid = document.getElementById(gridId);
+    if (!grid) return;
+    const make = (value, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls + ' w-11 h-11 rounded-xl input-surface border-2 border-transparent text-xl flex items-center justify-center';
+      b.dataset.icon = value;
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      b.innerHTML = iconHtml(value);
+      return b;
+    };
+    CARDS.forEach(([label, color]) => grid.appendChild(make(card(color), label)));
+    const own = make('⭐', 'Своя иконка');
+    own.hidden = true;
+    own.style.display = 'none';
+    grid.appendChild(own);
+
+    const row = document.createElement('div');
+    row.className = 'flex gap-2 mt-3';
+    row.innerHTML = '<input type="text" placeholder="Любой смайлик 🙂" aria-label="Свой смайлик" class="flex-1 min-w-0 input-surface border rounded-xl px-4 py-2.5">' +
+      '<label class="input-surface border rounded-xl px-4 py-2.5 text-sm shrink-0 cursor-pointer">Своя картинка<input type="file" accept="image/*" class="hidden"></label>';
+    grid.after(row);
+    const [emoji, file] = row.querySelectorAll('input');
+
+    const choose = (value) => {
+      own.dataset.icon = value;
+      own.innerHTML = iconHtml(value);
+      own.hidden = false;
+      own.style.display = '';
+      own.click();
+    };
+    emoji.addEventListener('input', () => {
+      const c = firstChar(emoji.value.trim());
+      if (c && EMOJI.test(c)) { emoji.value = c; choose(c); }
+    });
+    file.addEventListener('change', () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = c.height = 96;
+        const side = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 96, 96);
+        URL.revokeObjectURL(url);
+        choose(c.toDataURL('image/png'));
+        file.value = '';
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); alert('Не получилось открыть картинку'); };
+      img.src = url;
+    });
+
+    // On every opening, show the current icon even if it is not in the list
+    new MutationObserver(() => {
+      if (document.getElementById(modalId).classList.contains('hidden')) return;
+      emoji.value = '';
+      own.hidden = true;
+      own.style.display = 'none';
+      own.dataset.icon = '';
+      const current = state.selectedIcon;
+      const known = [...grid.children].some((b) => b.dataset.icon === current);
+      if (current && !known) choose(current);
+      [...grid.children].forEach((b) => {
+        const on = b.dataset.icon === current;
+        b.classList.toggle('border-primary-500', on);
+        b.classList.toggle('border-transparent', !on);
+      });
+    }).observe(document.getElementById(modalId), { attributes: true, attributeFilter: ['class'] });
+  });
 })();
