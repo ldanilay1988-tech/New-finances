@@ -4547,8 +4547,8 @@ document.addEventListener('click', function(e) {
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./sw.js').then(function(reg){ try{ reg.update(); }catch(e){} return reg; }).then(function(reg) {
-      try { reg.update(); } catch (e) {}
+    navigator.serviceWorker.register('./sw.js').then(function(reg){ try{ reg.update().catch(function(){}); }catch(e){} return reg; }).then(function(reg) {
+      try { reg.update().catch(function(){}); } catch (e) {}
     }).catch(function(err) {
       console.warn('SW register failed', err);
     });
