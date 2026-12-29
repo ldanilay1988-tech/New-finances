@@ -786,6 +786,7 @@ function showScreen(name) {
 
 function isUiLayerOpen(el) {
   if (!el || el.classList.contains('hidden')) return false;
+  if (window.getComputedStyle(el).position !== 'fixed') return false;
   try {
     const st = window.getComputedStyle(el);
     if (st.display === 'none' || st.visibility === 'hidden' || st.pointerEvents === 'none') {
@@ -812,7 +813,7 @@ function openModal(id) {
 
 function hardUnlockBody() {
   try {
-    const anyOpen = document.querySelector('[id^="modal-"]:not(.hidden), [id^="sheet-"]:not(.hidden)');
+    const anyOpen = [...document.querySelectorAll('[id^="modal-"], [id^="sheet-"]')].some(isUiLayerOpen);
     if (!anyOpen) {
       document.body.classList.remove('modal-open');
       document.documentElement.classList.remove('sheet-open');
