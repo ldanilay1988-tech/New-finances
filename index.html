@@ -2,6 +2,19 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
+  <!-- First paint: a solid colour instead of white, content hidden until it is fully styled -->
+  <style>
+    html{background:#0f172a}
+    html.booting,html.booting body{background:#0f172a!important}
+    html.booting.boot-light,html.booting.boot-light body{background:#f1f5f9!important}
+    body{transition:opacity .22s ease}
+    html.booting body{opacity:0;animation:boot-fallback 0s 3s forwards}
+    @keyframes boot-fallback{to{opacity:1}}
+  </style>
+  <script>
+    document.documentElement.classList.add('booting');
+    try { if (localStorage.getItem('fino-boot') === 'light') document.documentElement.classList.add('boot-light'); } catch (e) {}
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f1f5f9" media="(prefers-color-scheme: light)" />
@@ -1328,7 +1341,7 @@
 
           <div class="input-surface rounded-xl px-4 py-3.5 mt-6 flex items-center justify-between gap-3">
             <div>
-              <span class="font-medium block">Фино v3.37.0</span>
+              <span class="font-medium block">Фино v3.38.0</span>
               <span id="update-status" class="text-xs text-muted" aria-live="polite">Данные сохранятся</span>
             </div>
             <button type="button" id="btn-update" class="shrink-0 px-4 py-2 rounded-xl bg-primary-600 text-white text-sm font-medium">Обновить</button>
@@ -1877,7 +1890,7 @@
       </div>
     </div>
 
-<script src="app.js?v=3.37.0"></script>
+<script src="app.js?v=3.38.0"></script>
 
     <!-- Calculator keypad -->
             <div id="calc-keypad" class="fixed inset-x-0 bottom-0 z-[200] hidden">

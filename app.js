@@ -5175,3 +5175,32 @@ function iconHtml(v) {
   new MutationObserver(() => { if (modal.classList.contains('hidden')) emoji.value = ''; })
     .observe(modal, { attributes: true, attributeFilter: ['class'] });
 })();
+
+// ==================== Smooth start ====================
+(function () {
+  const root = document.documentElement;
+  let done = false;
+  function reveal() {
+    if (done) return;
+    done = true;
+    // two frames, so theme, text size and wallpaper are on screen before the fade
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      root.classList.remove('booting');
+      try {
+        const light = document.body.classList.contains('has-wallpaper')
+          ? document.body.classList.contains('wp-bright')
+          : state.theme === 'light';
+        localStorage.setItem('fino-boot', light ? 'light' : 'dark');
+      } catch (e) {}
+    }));
+  }
+  const preset = BG_PRESETS.find((p) => p.id === state.wallpaper);
+  const src = preset ? (preset.url || WALLPAPER_BASE) : String(state.wallpaper || '').startsWith('data:') ? state.wallpaper : null;
+  const after = () => setTimeout(reveal, 60);
+  if (src) {
+    const img = new Image();
+    img.src = src;
+    (img.decode ? img.decode() : Promise.resolve()).then(after, after);
+  } else after();
+  setTimeout(reveal, 900);
+})();
