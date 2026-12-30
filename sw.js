@@ -1,7 +1,7 @@
-const CACHE = 'fino-v3.36.0';
+const CACHE = 'fino-v3.37.0';
 const ASSETS = [
   './index.html',
-  './app.js?v=3.36.0',
+  './app.js?v=3.37.0',
   './manifest.json',
   './icon-180.png',
   './icon-192.png',
@@ -32,15 +32,11 @@ function store(req, res) {
   return res;
 }
 
-// The page: network first, but never wait more than 2.5 s on a weak signal
+// The page opens at once from the saved copy. A new version is installed in the background
+// (the browser compares sw.js) and shows on the next launch. The saved page is only written
+// during install, so it always matches the saved app.js.
 function page(req) {
-  const saved = () => caches.match('./index.html');
-  const net = fetch(req, { cache: 'no-cache' }).then((res) => {
-    if (res.ok) store('./index.html', res);
-    return res;
-  });
-  const slow = new Promise((resolve) => setTimeout(resolve, 2500)).then(saved);
-  return Promise.race([net, slow.then((r) => r || net)]).catch(() => saved());
+  return caches.match('./index.html').then((hit) => hit || fetch(req, { cache: 'no-cache' }));
 }
 
 self.addEventListener('fetch', (event) => {
