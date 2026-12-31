@@ -4603,7 +4603,20 @@ document.addEventListener('DOMContentLoaded', () => {
   if (amt) amt.addEventListener('click', function(e) { e.preventDefault(); openCalcKeypad(); });
   document.getElementById('calc-done')?.addEventListener('click', closeCalcKeypad);
   document.querySelectorAll('[data-calc]').forEach(function(btn) {
-    btn.addEventListener('click', function() { calcPress(this.getAttribute('data-calc')); });
+    // Digits react the moment the finger lands: iOS drops a "click" if the finger slides a little
+    // or the taps come quickly. "=" stays on click, so it can never tap through to what is behind.
+    var key = btn.getAttribute('data-calc');
+    if (key === '=' || !window.PointerEvent) {
+      btn.addEventListener('click', function() { calcPress(key); });
+      return;
+    }
+    btn.addEventListener('pointerdown', function(e) {
+      if (e.button > 0) return;
+      e.preventDefault();
+      calcPress(key);
+    });
+    // keyboard and screen readers send a click without a pointer
+    btn.addEventListener('click', function(e) { if (e.detail === 0) calcPress(key); });
   });
 
 

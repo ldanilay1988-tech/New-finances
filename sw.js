@@ -1,7 +1,7 @@
-const CACHE = 'fino-v3.38.0';
+const CACHE = 'fino-v3.39.0';
 const ASSETS = [
   './index.html',
-  './app.js?v=3.38.0',
+  './app.js?v=3.39.0',
   './manifest.json',
   './icon-180.png',
   './icon-192.png',
