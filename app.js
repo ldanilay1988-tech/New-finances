@@ -4934,7 +4934,10 @@ document.getElementById('btn-update')?.addEventListener('click', async (ev) => {
   btn.disabled = true;
   status.textContent = 'Загружаю…';
   const fresh = async (url) => {
-    const res = await fetch(url, { cache: 'reload' });
+    // give up on a hanging connection instead of showing "loading" for ever
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 20000);
+    const res = await fetch(url, { cache: 'reload', signal: ctl.signal }).finally(() => clearTimeout(timer));
     if (!res.ok) throw new Error(res.status);
     return res;
   };

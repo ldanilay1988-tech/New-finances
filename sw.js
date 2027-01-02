@@ -1,7 +1,7 @@
-const CACHE = 'fino-v3.39.0';
+const CACHE = 'fino-v3.40.0';
 const ASSETS = [
   './index.html',
-  './app.js?v=3.39.0',
+  './app.js?v=3.40.0',
   './manifest.json',
   './icon-180.png',
   './icon-192.png',
@@ -46,11 +46,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(page(req));
     return;
   }
-  const network = () => fetch(req).then((res) => store(req, res));
-  // A reload (also the update button) wants a fresh copy, but still works offline
-  if (req.cache === 'reload') {
-    event.respondWith(network().catch(() => caches.match(req)));
-    return;
-  }
-  event.respondWith(caches.match(req).then((hit) => hit || network()));
+  // Saved files are always served from the phone first, also when the system treats the launch
+  // as a reload: on a weak signal a request can hang for minutes without ever failing
+  event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => store(req, res))));
 });
